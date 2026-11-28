@@ -89,8 +89,8 @@ function renderDevotional() {
   document.getElementById('title').textContent = `Day ${devotional.day}: ${devotional.title}`;
   
   const content = `
-    <blockquote>${devotional.quote}</blockquote>
-    <div>${devotional.content.split('\n').map(p => p.trim() ? `<p>${p}</p>` : '').join('')}</div>
+    <blockquote class="text-red-600 dark:text-red-400 italic border-l-4 border-blue-600 pl-4 my-6 text-lg">"${devotional.quote}"</blockquote>
+    <div class="space-y-4">${devotional.content.split('\n').map(p => p.trim() ? `<p class="text-justify">${p}</p>` : '').join('')}</div>
   `;
   document.getElementById('content').innerHTML = content;
 
@@ -114,7 +114,7 @@ function setupEventListeners() {
   document.querySelector('.btn-cancel').addEventListener('click', closeModal);
   document.getElementById('devotionalForm').addEventListener('submit', saveDevotional);
 
-  window.addEventListener('click', (event) => {
+  document.addEventListener('click', (event) => {
     if (event.target === modal) {
       closeModal();
     }
@@ -146,11 +146,11 @@ function openAddModal() {
   document.getElementById('modalTitle').textContent = 'Add Devotional';
   document.getElementById('devotionalForm').reset();
   document.getElementById('dayInput').value = devotionals.length > 0 ? Math.max(...devotionals.map(d => d.day)) + 1 : 1;
-  document.getElementById('modal').style.display = 'block';
+  document.getElementById('modal').classList.remove('hidden');
 }
 
 function closeModal() {
-  document.getElementById('modal').style.display = 'none';
+  document.getElementById('modal').classList.add('hidden');
 }
 
 function saveDevotional(e) {
@@ -186,9 +186,9 @@ function saveDevotional(e) {
 function showToast(message) {
   const toast = document.getElementById('toast');
   toast.textContent = message;
-  toast.classList.add('show');
+  toast.classList.remove('hidden');
   setTimeout(() => {
-    toast.classList.remove('show');
+    toast.classList.add('hidden');
   }, 2000);
 }
 
