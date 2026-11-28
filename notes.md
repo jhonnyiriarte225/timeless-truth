@@ -11,6 +11,11 @@
 10. to write the message of God in  your favorite place.
 
 
+# tecnical dates
+
+1. url :  `https://timeless-truth-4wfn.netlify.app`
+2. Gmail : jhonnyiriarte225@gmail.com
+3. 
 
 # ready to run, install as an app
 # ready to deploy online

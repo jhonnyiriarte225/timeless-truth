@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupServiceWorker();
   setupTheme();
   setupEventListeners();
-  renderDevotional();
+  renderDevotionals();
 });
 
 // Setup Service Worker
@@ -65,6 +65,7 @@ function saveDevotionals() {
 // Update the day selector dropdown
 function updateDaySelect() {
   const select = document.getElementById('daySelect');
+  if (!select) return;
   select.innerHTML = '';
   devotionals.forEach((dev, index) => {
     const option = document.createElement('option');
@@ -77,35 +78,55 @@ function updateDaySelect() {
   }
 }
 
-// Render current devotional
-function renderDevotional() {
+// Render all devotionals as infinite scroll screens
+function renderDevotionals() {
+  const scrollContainer = document.getElementById('scrollContainer');
+  scrollContainer.innerHTML = '';
+  
   if (devotionals.length === 0) {
-    document.getElementById('title').textContent = 'No devotionals yet';
-    document.getElementById('content').innerHTML = '<p>Add your first devotional to get started!</p>';
+    scrollContainer.innerHTML = `
+      <div class="devotional-screen">
+        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-2xl p-8 max-w-lg mx-4 backdrop-blur-sm bg-opacity-95 text-center">
+          <h2 class="text-3xl font-bold text-blue-900 dark:text-blue-300 mb-4">No devotionals yet</h2>
+          <p class="text-gray-600 dark:text-gray-400">Click the + button to add your first devotional</p>
+        </div>
+      </div>
+    `;
     return;
   }
 
-  const devotional = devotionals[currentDayIndex];
-  document.getElementById('title').textContent = `Day ${devotional.day}: ${devotional.title}`;
-  
-  const content = `
-    <blockquote class="text-red-600 dark:text-red-400 italic border-l-4 border-blue-600 pl-4 my-6 text-lg">"${devotional.quote}"</blockquote>
-    <div class="space-y-4">${devotional.content.split('\n').map(p => p.trim() ? `<p class="text-justify">${p}</p>` : '').join('')}</div>
-  `;
-  document.getElementById('content').innerHTML = content;
-
-  // Update navigation
-  document.getElementById('prevBtn').disabled = currentDayIndex === 0;
-  document.getElementById('nextBtn').disabled = currentDayIndex === devotionals.length - 1;
-  document.getElementById('daySelect').value = currentDayIndex;
+  devotionals.forEach((devotional, index) => {
+    const screen = document.createElement('div');
+    screen.className = 'devotional-screen devotional-card';
+    screen.innerHTML = `
+      <div class="max-w-lg mx-4 w-full">
+        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-2xl p-8 backdrop-blur-sm bg-opacity-95">
+          <div class="text-center mb-6">
+            <span class="text-sm font-bold text-blue-600 dark:text-blue-400">Day ${devotional.day}</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-blue-900 dark:text-blue-300 mt-2">${devotional.title}</h2>
+          </div>
+          
+          <blockquote class="text-red-600 dark:text-red-400 italic border-l-4 border-blue-600 pl-4 my-6 text-base leading-relaxed">
+            "${devotional.quote}"
+          </blockquote>
+          
+          <div class="text-gray-700 dark:text-gray-300 leading-relaxed space-y-4 max-h-64 overflow-y-auto">
+            ${devotional.content.split('\n').map(p => p.trim() ? `<p class="text-justify">${p}</p>` : '').join('')}
+          </div>
+          
+          <div class="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">
+            Scroll down for next devotional
+          </div>
+        </div>
+      </div>
+    `;
+    scrollContainer.appendChild(screen);
+  });
 }
 
 // Event listeners setup
 function setupEventListeners() {
   document.getElementById('themeBtn').addEventListener('click', toggleTheme);
-  document.getElementById('prevBtn').addEventListener('click', previousDay);
-  document.getElementById('nextBtn').addEventListener('click', nextDay);
-  document.getElementById('daySelect').addEventListener('change', jumpToDay);
   document.getElementById('addBtn').addEventListener('click', openAddModal);
 
   // Modal
@@ -125,20 +146,20 @@ function setupEventListeners() {
 function previousDay() {
   if (currentDayIndex > 0) {
     currentDayIndex--;
-    renderDevotional();
+    renderDevotionals();
   }
 }
 
 function nextDay() {
   if (currentDayIndex < devotionals.length - 1) {
     currentDayIndex++;
-    renderDevotional();
+    renderDevotionals();
   }
 }
 
 function jumpToDay(e) {
   currentDayIndex = parseInt(e.target.value);
-  renderDevotional();
+  renderDevotionals();
 }
 
 // Modal management
@@ -161,7 +182,6 @@ function saveDevotional(e) {
   const quote = document.getElementById('quoteInput').value;
   const content = document.getElementById('contentInput').value;
 
-  // Check if day already exists
   const existingIndex = devotionals.findIndex(d => d.day === day);
   
   const newDev = { day, title, quote, content };
@@ -172,13 +192,11 @@ function saveDevotional(e) {
   } else {
     devotionals.push(newDev);
     devotionals.sort((a, b) => a.day - b.day);
-    currentDayIndex = devotionals.findIndex(d => d.day === day);
     showToast('Devotional added!');
   }
 
   saveDevotionals();
-  updateDaySelect();
-  renderDevotional();
+  renderDevotionals();
   closeModal();
 }
 
