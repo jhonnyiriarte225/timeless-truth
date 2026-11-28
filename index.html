@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Timeless Truth - Daily devotional readings and reflections">
+  <meta name="theme-color" content="#f4a460">
+  <title>Timeless Truth</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><text y='150' font-size='150' fill='%23f4a460'>✦</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23f4a460' width='192' height='192'/><text y='150' font-size='150' fill='white'>✦</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Timeless Truth</h1>
+      <button class="theme-toggle" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+    </header>
+
+    <main>
+      <article id="devotional-content">
+        <h2 id="title">Select or add a devotional</h2>
+        <div id="content">
+          <p>Use the navigation below to view or add devotionals.</p>
+        </div>
+      </article>
+    </main>
+
+    <nav class="navigation">
+      <div class="nav-buttons">
+        <button id="prevBtn" class="nav-btn">← Previous</button>
+        <button id="nextBtn" class="nav-btn">Next →</button>
+      </div>
+      <div class="nav-list">
+        <label for="daySelect">Jump to day:</label>
+        <select id="daySelect"></select>
+      </div>
+      <div class="nav-add">
+        <button id="addBtn" class="add-btn">+ Add Devotional</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal for adding/editing -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modalTitle">Add Devotional</h2>
+      
+      <form id="devotionalForm">
+        <div class="form-group">
+          <label for="dayInput">Day Number:</label>
+          <input type="number" id="dayInput" min="1" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="titleInput">Title:</label>
+          <input type="text" id="titleInput" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="quoteInput">Bible Quote:</label>
+          <textarea id="quoteInput" rows="3" required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="contentInput">Content:</label>
+          <textarea id="contentInput" rows="6" required></textarea>
+        </div>
+        
+        <div class="form-buttons">
+          <button type="submit" class="btn-save">Save</button>
+          <button type="button" class="btn-cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
