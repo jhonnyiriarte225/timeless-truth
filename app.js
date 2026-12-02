@@ -25,7 +25,6 @@ function setupTheme() {
   const isDark = localStorage.getItem('theme') === 'dark';
   if (isDark) {
     document.body.classList.add('dark-mode');
-    document.getElementById('themeBtn').textContent = '☀️';
   }
 }
 
@@ -33,33 +32,41 @@ function toggleTheme() {
   document.body.classList.toggle('dark-mode');
   const isDark = document.body.classList.contains('dark-mode');
   localStorage.setItem('theme', isDark ? 'dark' : 'light');
-  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
 }
 
-// Load devotionals from localStorage
+// Load chapter content from the API, falling back to the local JSON file
 function loadDevotionals() {
-  const saved = localStorage.getItem('devotionals');
-  if (saved) {
-    devotionals = JSON.parse(saved);
-    devotionals.sort((a, b) => a.day - b.day);
-  } else {
-    // Default sample devotional
-    devotionals = [
-      {
-        day: 4,
-        title: "The Father Who Welcomed His Wandering Son",
-        quote: "God's grace does not merely forgive the sinner who returns; it restores the sinner who comes home. — Luke 15:11–24 (NKJV)",
-        content: "The story of the prodigal son is not only about a young man who wandered away—it is about a Father whose love was greater than the son's failure. The far country reveals the emptiness of sin, but the Father's house reveals the richness of grace.\n\nJesus tells this parable to Pharisees and tax collectors who grumbled that He \"receives sinners and eats with them\" (Luke 15:1-2). It is the third of three parables—the lost sheep, the lost coin, the lost son—each answering that charge with the same truth: heaven rejoices when the lost are found.\n\n1. THE REBELLION THAT BROKE THE HEART OF THE FATHER\n\n\"Father, give me the portion of goods that falls to me... And not many days after, the younger son gathered all together, journeyed to a far country, and there wasted his possessions with prodigal living.\" — Luke 15:12–13"
+  fetch('http://localhost:5000/api/devotionals')
+    .then(res => {
+      if (!res.ok) {
+        throw new Error(`Devotional API request failed with status ${res.status}`);
       }
-    ];
-    saveDevotionals();
-  }
-  updateDaySelect();
+      return res.json();
+    })
+    .catch(err => {
+      console.error('Error loading devotionals from API:', err);
+      return fetch('devotionals.json').then(res => {
+        if (!res.ok) {
+          throw new Error(`Local chapter data request failed with status ${res.status}`);
+        }
+        return res.json();
+      });
+    })
+    .then(data => {
+      devotionals = data;
+      devotionals.sort((a, b) => a.day - b.day);
+      renderDevotionals();
+    })
+    .catch(err => {
+      console.error('Error loading chapter data:', err);
+      devotionals = [];
+      renderDevotionals();
+    });
 }
 
-// Save devotionals to localStorage
+// Save is handled by API, no need for localStorage
 function saveDevotionals() {
-  localStorage.setItem('devotionals', JSON.stringify(devotionals));
+  // No longer needed - API handles saving
 }
 
 // Update the day selector dropdown
@@ -96,39 +103,61 @@ function renderDevotionals() {
   }
 
   devotionals.forEach((devotional, index) => {
-    const screen = document.createElement('div');
-    screen.className = 'devotional-screen devotional-card';
-    screen.innerHTML = `
-      <div class="max-w-lg mx-4 w-full">
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-2xl p-8 backdrop-blur-sm bg-opacity-95">
-          <div class="text-center mb-6">
-            <span class="text-sm font-bold text-blue-600 dark:text-blue-400">Day ${devotional.day}</span>
-            <h2 class="text-2xl md:text-3xl font-bold text-blue-900 dark:text-blue-300 mt-2">${devotional.title}</h2>
-          </div>
-          
-          <blockquote class="text-red-600 dark:text-red-400 italic border-l-4 border-blue-600 pl-4 my-6 text-base leading-relaxed">
-            "${devotional.quote}"
-          </blockquote>
-          
-          <div class="text-gray-700 dark:text-gray-300 leading-relaxed space-y-4 max-h-64 overflow-y-auto">
-            ${devotional.content.split('\n').map(p => p.trim() ? `<p class="text-justify">${p}</p>` : '').join('')}
-          </div>
-          
-          <div class="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">
-            Scroll down for next devotional
-          </div>
-        </div>
+    // Screen 1: Day number
+    const dayScreen = document.createElement('div');
+    dayScreen.className = 'devotional-screen devotional-card';
+    dayScreen.innerHTML = `
+      <div class="max-w-2xl mx-auto px-6 py-12 text-center">
+        <p class="text-5xl md:text-6xl font-bold text-blue-600 dark:text-blue-400">Day ${devotional.day}</p>
       </div>
     `;
-    scrollContainer.appendChild(screen);
+    scrollContainer.appendChild(dayScreen);
+
+    // Screen 2: Title
+    const titleScreen = document.createElement('div');
+    titleScreen.className = 'devotional-screen devotional-card';
+    titleScreen.innerHTML = `
+      <div class="max-w-2xl mx-auto px-6 py-12 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold leading-relaxed text-blue-900 dark:text-blue-300">
+          ${devotional.title}
+        </h2>
+      </div>
+    `;
+    scrollContainer.appendChild(titleScreen);
+
+    // Screen 3: Quote
+    const quoteScreen = document.createElement('div');
+    quoteScreen.className = 'devotional-screen devotional-card';
+    quoteScreen.innerHTML = `
+      <div class="max-w-2xl mx-auto px-6 py-12 text-center">
+        <blockquote class="text-xl md:text-2xl italic text-red-600 dark:text-red-400 leading-relaxed">
+          "${devotional.quote}"
+        </blockquote>
+      </div>
+    `;
+    scrollContainer.appendChild(quoteScreen);
+
+    // Screens 4+: Content paragraphs
+    const paragraphs = devotional.content.split('\n').filter(p => p.trim());
+    paragraphs.forEach(paragraph => {
+      const contentScreen = document.createElement('div');
+      contentScreen.className = 'devotional-screen devotional-card';
+      contentScreen.innerHTML = `
+        <div class="max-w-2xl mx-auto px-6 py-12">
+          <div class="text-center">
+            <p class="text-lg md:text-2xl leading-relaxed text-gray-700 dark:text-gray-300">
+              ${paragraph}
+            </p>
+          </div>
+        </div>
+      `;
+      scrollContainer.appendChild(contentScreen);
+    });
   });
 }
 
 // Event listeners setup
 function setupEventListeners() {
-  document.getElementById('themeBtn').addEventListener('click', toggleTheme);
-  document.getElementById('addBtn').addEventListener('click', openAddModal);
-
   // Modal
   const modal = document.getElementById('modal');
   document.querySelector('.close').addEventListener('click', closeModal);
